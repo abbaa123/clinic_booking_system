@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز العيادات - تسجيل الدخول</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+    <div class="container">
+        <div class="auth-card">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="login">تسجيل الدخول</button>
+                <button class="tab-btn" data-tab="register">حساب جديد</button>
+            </div>
+            
+            <!-- نموذج تسجيل الدخول -->
+            <div id="login-form" class="form-container active">
+                <h2>مرحباً بعودتك</h2>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="login_email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="login_password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">دخول</button>
+                </form>
+                <div id="loginMessage" class="message"></div>
+                <p style="text-align:center; margin-top:15px;">
+                    <a href="forgot_password.html">نسيت كلمة المرور؟</a>
+                </p>
+            </div>
+            
+            <!-- نموذج التسجيل مع تاريخ الميلاد -->
+            <div id="register-form" class="form-container">
+                <h2>إنشاء حساب جديد</h2>
+                <form id="registerForm">
+                    <div class="input-group">
+                        <label>الاسم الكامل</label>
+                        <input type="text" id="reg_name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="reg_email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>رقم الهاتف</label>
+                        <input type="tel" id="reg_phone" required>
+                    </div>
+                    <div class="input-group">
+                        <label>تاريخ الميلاد</label>
+                        <input type="date" id="reg_birth_date" required>
+                    </div>
+                    <div class="input-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="reg_password" required>
+                    </div>
+                    <div class="input-group">
+                        <label>تأكيد كلمة المرور</label>
+                        <input type="password" id="reg_confirm" required>
+                    </div>
+                    <button type="submit" class="btn-primary">تسجيل</button>
+                </form>
+                <div id="registerMessage" class="message"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // تبديل التبويبات
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tab = btn.dataset.tab;
+                document.getElementById('login-form').classList.toggle('active', tab === 'login');
+                document.getElementById('register-form').classList.toggle('active', tab === 'register');
+            });
+        });
+        
+        // معالجة تسجيل الدخول عبر AJAX
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login_email').value;
+            const password = document.getElementById('login_password').value;
+            const msgDiv = document.getElementById('loginMessage');
+            
+            const response = await fetch('auth.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `action=login&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+            });
+            const data = await response.json();
+            if (data.success) {
+                window.location.href = data.redirect;
+            } else {
+                msgDiv.textContent = data.message;
+                msgDiv.style.color = 'red';
+            }
+        });
+        
+        // معالجة التسجيل مع إرسال تاريخ الميلاد
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg_name').value;
+            const email = document.getElementById('reg_email').value;
+            const phone = document.getElementById('reg_phone').value;
+            const birth_date = document.getElementById('reg_birth_date').value;
+            const password = document.getElementById('reg_password').value;
+            const confirm = document.getElementById('reg_confirm').value;
+            const msgDiv = document.getElementById('registerMessage');
+            
+            if (password !== confirm) {
+                msgDiv.textContent = 'كلمة المرور غير متطابقة';
+                msgDiv.style.color = 'red';
+                return;
+            }
+            
+            const response = await fetch('register.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}&birth_date=${encodeURIComponent(birth_date)}&password=${encodeURIComponent(password)}`
+            });
+            const data = await response.json();
+            if (data.success) {
+                msgDiv.textContent = data.message;
+                msgDiv.style.color = 'green';
+                setTimeout(() => window.location.href = 'index.html', 1500);
+            } else {
+                msgDiv.textContent = data.message;
+                msgDiv.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>
